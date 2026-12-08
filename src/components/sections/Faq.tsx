@@ -38,7 +38,7 @@ export default function Faq() {
     <section className="band" id="faq" aria-label="Need to know">
       <div className="in bento" ref={grid}>
         <div className="bt bt-head">
-          <span className="mono kick">// Need to know</span>
+          <span className="mono kick">Need to know</span>
           <h2 data-split>The short version.</h2>
           <p className="lede">For recruiters and anyone skimming.</p>
         </div>

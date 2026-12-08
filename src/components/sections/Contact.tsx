@@ -12,7 +12,7 @@ export default function Contact() {
       <div className="rule" style={{ position: "absolute", top: 0, left: 0, right: 0 }} />
       <div className="in cgrid">
         <div className="c-l">
-          <span className="mono kick">// Contact</span>
+          <span className="mono kick">Contact</span>
           <h2 data-split>Let&apos;s build something intelligent.</h2>
           <p className="lede" data-reveal="up">Open to AI/ML internships. Email or LinkedIn gets the fastest reply.</p>
           <div className="rows">

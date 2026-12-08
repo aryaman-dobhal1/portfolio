@@ -81,7 +81,7 @@ export default function Stack() {
     <section className="pipe" id="stack" ref={root} aria-label="The pipeline">
       <div className="pipe-in" ref={wrap}>
         <div className="pipe-l">
-          <span className="mono kick">// The pipeline</span>
+          <span className="mono kick">The pipeline</span>
           <h2 data-split>From raw data to a working product.</h2>
           <div className="pp" ref={panel} aria-live="polite"><Panel s={pipeline[step]} /></div>
         </div>

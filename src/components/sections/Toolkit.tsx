@@ -68,7 +68,7 @@ export default function Toolkit() {
   return (
     <section className="toolkit" ref={root} aria-label="Toolkit">
       <div className="tk-head in">
-        <span className="mono">// Toolkit</span>
+        <span className="mono">Toolkit</span>
         <span className="mono">{toolkit.tools.length} tools · {toolkit.methods.length} methods</span>
       </div>
       <div className="tk-stage">

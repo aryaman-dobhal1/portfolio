@@ -71,11 +71,24 @@ export default function ScrollFX() {
       q(".kick").forEach((el) => {
         const text = el.textContent ?? "";
         ScrollTrigger.create({ trigger: el, start: "top 92%", once: true,
-          onEnter: () => gsap.to(el, { duration: 0.9, scrambleText: { text, chars: "01/<>_", speed: 0.6 } }) });
+          onEnter: () => gsap.to(el, { duration: 0.9, scrambleText: { text, chars: "abcdefghijklmnopqrstuvwxyz", speed: 0.6 } }) });
       });
 
       // Page progress hairline under the nav.
       gsap.to(".navprog", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
+    });
+
+    // Magnetic buttons: they lean toward the pointer and spring back.
+    mm.add("(pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
+      const offs: (() => void)[] = [];
+      gsap.utils.toArray<HTMLElement>(".btn, .cbtns a, .cbtns button").forEach((b) => {
+        const x = gsap.quickTo(b, "x", { duration: 0.4, ease: "power3" }), y = gsap.quickTo(b, "y", { duration: 0.4, ease: "power3" });
+        const move = (e: PointerEvent) => { const r = b.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * 0.3); y((e.clientY - r.top - r.height / 2) * 0.4); };
+        const leave = () => { gsap.to(b, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.4)", overwrite: true }); };
+        b.addEventListener("pointermove", move); b.addEventListener("pointerleave", leave);
+        offs.push(() => { b.removeEventListener("pointermove", move); b.removeEventListener("pointerleave", leave); });
+      });
+      return () => offs.forEach((f) => f());
     });
 
     // Fonts can shift layout; re-measure once they're in.

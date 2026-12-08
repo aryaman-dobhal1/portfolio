@@ -116,7 +116,7 @@ export default function Work() {
       <div className="in">
         <div className="phead">
           <div>
-            <span className="mono kick">// Selected work</span>
+            <span className="mono kick">Selected work</span>
             <h2 data-split>Four AI systems, shipped.</h2>
           </div>
           <p data-reveal="up">Computer vision, retrieval and agents, each taken past the notebook into something people can use. The previews show them working; open any one for the full case study and architecture.</p>
