@@ -2,6 +2,7 @@
 import { useRef } from "react";
 import { toolkit } from "@/data/content";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { sfx } from "@/lib/sound";
 
 /* Two counter-rotating 3D rings of words: tools outside, methods inside, around a gyroscope core.
    Scrolling spins them, scroll speed whips them faster, the pointer tilts the whole rig. */
@@ -40,7 +41,7 @@ export default function Toolkit() {
           // Only touch the DOM when something visibly changes.
           const o = Math.round((0.12 + Math.max(0, c) * 0.88) * 20) / 20, f = c > 0.93;
           if (last[k][i] !== o) { last[k][i] = o; sp.style.opacity = String(o); }
-          if (sp.classList.contains("front") !== f) sp.classList.toggle("front", f);
+          if (sp.classList.contains("front") !== f) { sp.classList.toggle("front", f); if (f) sfx.tick(); }
         });
       });
       rig.style.transform = `rotateX(${-20 + s.my * 10}deg) rotateZ(${-6 + s.mx * 6}deg)`;

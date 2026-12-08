@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ScrollTrigger, useGSAP } from "@/lib/gsap";
 
-export const SECTIONS: [string, string][] = [["top", "Intro"], ["stack", "Pipeline"], ["work", "Work"], ["faq", "Need to know"], ["contact", "Contact"]];
+export const SECTIONS: [string, string][] = [["top", "Intro"], ["stack", "Pipeline"], ["work", "Work"], ["space", "Space"], ["faq", "Need to know"], ["contact", "Contact"]];
 
 /** Fixed section index on wide screens; also marks the matching nav link. */
 export default function Rail() {

@@ -5,6 +5,7 @@ import { caseById, extraSkills, pipeline, type Step } from "@/data/content";
 import { useUI } from "@/components/providers/UIProvider";
 import { useSmoothScroll } from "@/components/providers/SmoothScroll";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { sfx } from "@/lib/sound";
 
 const PipelineScene = dynamic(() => import("@/components/three/PipelineScene"), { ssr: false });
 
@@ -48,7 +49,7 @@ export default function Stack() {
         onUpdate: (self) => {
           progress.current = self.progress;
           const i = Math.max(0, Math.min(3, Math.floor(((self.progress - 0.08) / 0.92) * 4)));
-          if (i !== stepRef.current) { stepRef.current = i; setStep(i); }
+          if (i !== stepRef.current) { stepRef.current = i; setStep(i); sfx.whoosh(i); }
           root.current?.style.setProperty("--pp", String(self.progress));
         },
       });

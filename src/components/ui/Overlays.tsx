@@ -3,6 +3,7 @@ import Cursor from "./Cursor";
 import CommandMenu from "./CommandMenu";
 import CaseDialog from "./CaseDialog";
 import ResumeDialog from "./ResumeDialog";
+import SoundBridge from "./SoundBridge";
 import { useUI } from "@/components/providers/UIProvider";
 
 export default function Overlays() {
@@ -10,6 +11,7 @@ export default function Overlays() {
   return (
     <>
       <Cursor />
+      <SoundBridge />
       <CommandMenu />
       <CaseDialog />
       <ResumeDialog />

@@ -5,6 +5,7 @@ import FieldMount from "@/components/three/FieldMount";
 import Stack from "@/components/sections/Stack";
 import Work from "@/components/sections/Work";
 import Faq from "@/components/sections/Faq";
+import Space from "@/components/sections/Space";
 import Contact from "@/components/sections/Contact";
 import ScrollFX from "@/components/ui/ScrollFX";
 import Rail from "@/components/ui/Rail";
@@ -20,6 +21,7 @@ export default function Page() {
         <Toolkit />
         <Stack />
         <Work />
+        <Space />
         <Faq />
         <Contact />
       </main>

@@ -6,6 +6,8 @@ import type { ShapeKey } from "@/data/content";
 import { anchorIndex, buildShapes } from "@/lib/shapes";
 import { prefersReducedMotion } from "@/lib/gsap";
 import { AdaptiveDpr, useSceneLoop } from "./perf";
+import { sfx } from "@/lib/sound";
+import { boot } from "@/lib/boot";
 
 type Props = {
   shape: ShapeKey;
@@ -47,6 +49,8 @@ function Particles(props: Props & { pulse: RefObject<number> }) {
       tone[i] = Math.random() ** 3; spd[i] = 0.035 + Math.random() * 0.05; const a2 = Math.random() * 6.28; ph[i] = Math.sin(a2); cph[i] = Math.cos(a2);
     }
     if (reduced) cur.set(shapes.core);
+    // First visit: everything starts behind the viewer and streams in to form the boot line.
+    else if (boot.init()) for (let i = 0; i < N; i++) { cur[i * 3] = (Math.random() - 0.5) * 10; cur[i * 3 + 1] = (Math.random() - 0.5) * 6; cur[i * 3 + 2] = 10 + Math.random() * 14; }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(cur, 3));
     geo.setAttribute("aT", new THREE.BufferAttribute(tone, 1));
@@ -58,6 +62,11 @@ function Particles(props: Props & { pulse: RefObject<number> }) {
     uniforms: { uS: { value: 30 * gl.getPixelRatio() } },
   }), [gl]);
   useEffect(() => () => { geo.dispose(); mat.dispose(); }, [geo, mat]);
+  useEffect(() => {
+    boot.mark("shapes", `${N.toLocaleString("en")} particles × ${Object.keys(shapes).length} shapes`);
+    // Boot finished: the line bursts into the swarm.
+    boot.onDone(() => { props.pulse.current = 1.6; });
+  }, [N, shapes, props.pulse]);
 
   const pts = useRef<THREE.Points>(null);
   const target = useRef(shapes.core);
@@ -110,8 +119,9 @@ function Particles(props: Props & { pulse: RefObject<number> }) {
     const sc = live.current.scrollRef.current ?? 0, pu = live.current.pulse, ptrS = ptr.current;
     if (!reduced) tmp.t += Math.min(delta, 0.05);
     const t = tmp.t;
-    rot.y += ((reduced ? 0 : Math.sin(t * 0.25) * 0.5) + ptrS.mx * 0.9 + sc * 1.6 - rot.y) * 0.05;
-    rot.x += (ptrS.my * 0.45 - rot.x) * 0.05;
+    const booting = boot.active, bp = booting ? boot.progress() : 1;
+    rot.y += ((booting || reduced ? 0 : Math.sin(t * 0.25) * 0.5) + (booting ? 0 : ptrS.mx * 0.9 + sc * 1.6) - rot.y) * 0.05;
+    rot.x += ((booting ? 0 : ptrS.my * 0.45) - rot.x) * 0.05;
     mat.uniforms.uS.value = 30 * gl.getPixelRatio();
     p.rotation.set(rot.x, rot.y, 0);
     p.position.y = sc * 1.4;
@@ -131,6 +141,15 @@ function Particles(props: Props & { pulse: RefObject<number> }) {
       for (let i = 0, j = 0; i < N; i++, j += 3) {
         const k = spd[i], ws = gs * cph[i] + gc * ph[i], wc = gc * cph[i] - gs * ph[i];
         let x = cur[j], y = cur[j + 1], z = cur[j + 2];
+        if (booting) {
+          // Boot: a waveform line that fills left to right with real load progress.
+          const f = i / N, lx = -3.4 + 6.8 * f;
+          const lit = f <= bp;
+          const ty = lit ? Math.sin(lx * 2.2 - t * 5) * 0.2 * Math.sin(f * Math.PI) + ph[i] * 0.05 : 0;
+          x += (lx - x) * k * 1.4; y += (ty - y) * k * 1.4; z += ((lit ? cph[i] * 0.05 : 16) - z) * k * 1.4;
+          cur[j] = x; cur[j + 1] = y; cur[j + 2] = z;
+          continue;
+        }
         x += (T[j] + ws - x) * k;
         y += (T[j + 1] + wc - y) * k;
         z += (T[j + 2] - ws * 0.7 - z) * k;
@@ -170,10 +189,15 @@ export default function Swarm(props: Props) {
     return () => io.disconnect();
   }, []);
   return (
-    <div ref={wrap} style={{ position: "absolute", inset: 0 }} onClick={() => { pulse.current = 1.2; }}
+    <div ref={wrap} style={{ position: "absolute", inset: 0 }} onClick={() => { pulse.current = 1.2; sfx.pulse(); }}
       role="img" aria-label="A particle swarm that reforms into a shape for each featured project">
       <Canvas frameloop={useSceneLoop(visible)} dpr={[1, 1.5]} camera={{ position: [0, 0, 9], fov: 35 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}>
+        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        onCreated={({ gl }) => {
+          const g = gl.getContext(), ext = g.getExtension("WEBGL_debug_renderer_info");
+          const name = ext ? String(g.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "WebGL";
+          boot.mark("gl", name.replace(/^ANGLE \((.*)\)$/, "$1").split(",").slice(0, 2).join(",").slice(0, 48));
+        }}>
         <AdaptiveDpr />
         <Particles {...props} pulse={pulse} />
       </Canvas>
