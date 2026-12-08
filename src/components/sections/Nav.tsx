@@ -17,7 +17,7 @@ export default function Nav() {
     <header className="nav">
       <a className="logo" href="#top">ARYAMAN<b>/</b></a>
       <nav className="links" aria-label="Sections">
-        <a href="#stack">Stack</a><a href="#work">Work</a><a href="#faq">Need to know</a><a href="#contact">Contact</a>
+        <a href="#stack">Pipeline</a><a href="#work">Work</a><a href="#faq">Need to know</a><a href="#contact">Contact</a>
       </nav>
       <span className="clock" aria-label="Local time in India">IST {time}</span>
       <button className="btn palbtn" type="button" onClick={() => setPaletteOpen(true)} aria-label="Open command menu">

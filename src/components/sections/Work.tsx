@@ -1,59 +1,145 @@
 "use client";
-import { cases, more, repoUrl } from "@/data/content";
+import { useEffect, useRef } from "react";
+import { cases, more, repoUrl, type More } from "@/data/content";
 import { previews } from "@/components/previews";
 import { useUI } from "@/components/providers/UIProvider";
-import { gsap, prefersReducedMotion } from "@/lib/gsap";
-import { useEffect, useRef } from "react";
+import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 
-const THUMBS: Record<string, string> = {
-  vault: `<path d="M160 30l46 16v40c0 30-20 52-46 62c-26-10-46-32-46-62V46z" class="s"/><path d="M160 44l34 12v30c0 22-15 39-34 47c-19-8-34-25-34-47V56z" class="f" opacity=".3"/><path d="M140 92l14 14l28-30" stroke="#a9bbff" stroke-width="3" fill="none"/>${[0, 1, 2, 3].map((i) => `<rect x="${32 + i * 14}" y="${60 + i * 16}" width="44" height="10" class="s" opacity=".35"/><rect x="${244 - i * 14}" y="${60 + i * 16}" width="44" height="10" class="s" opacity=".35"/>`).join("")}`,
-  match: (() => { let o = "", seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 7; i++) { const y = 34 + i * 17, a = 30 + rnd() * 60, b = 30 + rnd() * 60;
-      o += `<rect x="${130 - a}" y="${y}" width="${a}" height="8" class="f" opacity="${0.4 + rnd() * 0.5}"/><rect x="190" y="${y}" width="${b}" height="8" fill="#a9bbff" opacity=".35"/>`;
-      o += i % 2 === 0 ? `<line x1="134" x2="186" y1="${y + 4}" y2="${y + 4}" class="s flow"/>` : `<line x1="138" x2="182" y1="${y + 4}" y2="${y + 4}" class="s" opacity=".15" stroke-dasharray="3 4"/>`; }
-    return o; })(),
-  graph: (() => { let o = "", seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const n: number[][] = [];
-    for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; n.push([160 + Math.cos(a) * (70 + rnd() * 30), 90 + Math.sin(a) * (44 + rnd() * 20)]); }
-    n.forEach((p, i) => { o += `<line x1="160" y1="90" x2="${p[0]}" y2="${p[1]}" class="s ${i % 2 ? "" : "flow"}" opacity=".6"/>`; });
-    return o + n.map((p) => `<rect x="${p[0] - 5}" y="${p[1] - 5}" width="10" height="10" fill="#07090d" class="s"/>`).join("") + `<circle cx="160" cy="90" r="14" class="f"/><circle cx="160" cy="90" r="22" class="s"/>`; })(),
-};
+/* Live illustrations for the smaller builds. Pure SVG + CSS animation. */
+function Thumb({ kind }: { kind: More["thumb"] }) {
+  if (kind === "vault") return (
+    <svg viewBox="0 0 320 180" aria-hidden="true">
+      <g className="z1">{[0, 1, 2, 3].map((i) => <rect key={i} x={40 + i * 12} y={56 + i * 18} width="46" height="10" className="s" opacity=".35" />)}
+        {[0, 1, 2, 3].map((i) => <rect key={i} x={234 - i * 12} y={56 + i * 18} width="46" height="10" className="s" opacity=".35" />)}</g>
+      <path d="M160 26l50 17v42c0 33-22 56-50 67c-28-11-50-34-50-67V43z" className="s" />
+      <path d="M160 40l38 13v32c0 24-16 42-38 51c-22-9-38-27-38-51V53z" className="f" opacity=".28" />
+      <g className="face">
+        <circle cx="160" cy="80" r="16" className="s" opacity=".8" />
+        <path d="M134 128c4-16 14-24 26-24s22 8 26 24" className="s" opacity=".8" />
+      </g>
+      <path className="tick" d="M140 92l14 14l28-30" />
+      <rect className="scan" x="112" y="30" width="96" height="2" />
+    </svg>
+  );
+  if (kind === "match") {
+    const rows = [[62, 44, 1], [48, 70, 0], [80, 52, 1], [36, 30, 0], [70, 64, 1], [52, 78, 1], [40, 36, 0]];
+    return (
+      <svg viewBox="0 0 320 180" aria-hidden="true">
+        <text x="66" y="22" className="lbl">RESUME</text><text x="196" y="22" className="lbl">JOB</text>
+        {rows.map(([a, b, hit], i) => (
+          <g key={i} style={{ "--i": i } as React.CSSProperties}>
+            <rect x={136 - a} y={34 + i * 18} width={a} height="9" className="f bar l" opacity={hit ? 0.9 : 0.35} />
+            <rect x="184" y={34 + i * 18} width={b} height="9" fill="#a9bbff" className="bar r" opacity=".4" />
+            {hit ? <line x1="140" x2="180" y1={38.5 + i * 18} y2={38.5 + i * 18} className="s flow" /> : <text x="153" y={42 + i * 18} className="miss">×</text>}
+          </g>
+        ))}
+        <text x="160" y="172" textAnchor="middle" className="lbl score">MATCH 71%</text>
+      </svg>
+    );
+  }
+  const n = Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * Math.PI * 2; return [160 + Math.cos(a) * (80 + (i % 3) * 10), 90 + Math.sin(a) * (50 + (i % 2) * 12)]; });
+  return (
+    <svg viewBox="0 0 320 180" aria-hidden="true">
+      <g className="orbit">
+        {n.map(([x, y], i) => <line key={i} x1="160" y1="90" x2={x} y2={y} className={`s${i % 2 ? "" : " flow"}`} opacity=".55" />)}
+        {n.map(([x, y], i) => <rect key={i} x={x - 5} y={y - 5} width="10" height="10" fill="#07090d" className="s node" style={{ "--i": i } as React.CSSProperties} />)}
+      </g>
+      <circle cx="160" cy="90" r="26" className="s halo" />
+      <circle cx="160" cy="90" r="14" className="f core" />
+    </svg>
+  );
+}
 
-function TiltCard({ children }: { children: React.ReactNode }) {
+/** 3D card: layers sit at different depths, a glare follows the pointer. */
+function Card3D({ m, i }: { m: More; i: number }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const c = ref.current; if (!c || prefersReducedMotion()) return;
-    const rx = gsap.quickTo(c, "rotationX", { duration: 0.5, ease: "power3" }), ry = gsap.quickTo(c, "rotationY", { duration: 0.5, ease: "power3" });
-    const move = (e: PointerEvent) => { const r = c.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - 0.5) * 8); rx(-((e.clientY - r.top) / r.height - 0.5) * 8); };
+    const rx = gsap.quickTo(c, "rotationX", { duration: 0.6, ease: "power3" }), ry = gsap.quickTo(c, "rotationY", { duration: 0.6, ease: "power3" });
+    const move = (e: PointerEvent) => {
+      const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      ry((px - 0.5) * 18); rx(-(py - 0.5) * 14);
+      c.style.setProperty("--gx", `${px * 100}%`); c.style.setProperty("--gy", `${py * 100}%`);
+    };
     const leave = () => { rx(0); ry(0); };
     c.addEventListener("pointermove", move); c.addEventListener("pointerleave", leave);
     return () => { c.removeEventListener("pointermove", move); c.removeEventListener("pointerleave", leave); };
   }, []);
-  return <article className="card frame" ref={ref} data-reveal="up">{children}</article>;
+  return (
+    <article className="card3d" ref={ref}>
+      <div className="c3-thumb"><Thumb kind={m.thumb} /></div>
+      <div className="c3-body">
+        <span className="mono">A/{String(i + 1).padStart(2, "0")} · {m.kind}</span>
+        <h3>{m.name}</h3>
+        <p>{m.desc}</p>
+        <div className="chips">{m.tags.map((t) => <span key={t}>{t}</span>)}</div>
+        <a className="src" href={repoUrl(m.repo)} target="_blank" rel="noopener noreferrer"><span>View source</span><span>↗</span></a>
+      </div>
+      <i className="glare" aria-hidden="true" />
+    </article>
+  );
+}
+
+/** Preview that lies back in 3D and stands up as it scrolls in; tilts toward the pointer. */
+function Tilt({ children, flip }: { children: React.ReactNode; flip: boolean }) {
+  const outer = useRef<HTMLDivElement>(null), inner = useRef<HTMLDivElement>(null);
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(outer.current, { rotationX: 28, rotationY: flip ? -16 : 16, z: -160, autoAlpha: 0.25 },
+        { rotationX: 0, rotationY: 0, z: 0, autoAlpha: 1, ease: "none", scrollTrigger: { trigger: outer.current, start: "top bottom", end: "top 35%", scrub: 0.6 } });
+      const c = inner.current!;
+      const rx = gsap.quickTo(c, "rotationX", { duration: 0.6, ease: "power3" }), ry = gsap.quickTo(c, "rotationY", { duration: 0.6, ease: "power3" });
+      const move = (e: PointerEvent) => { const r = c.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - 0.5) * 10); rx(-((e.clientY - r.top) / r.height - 0.5) * 8); };
+      const leave = () => { rx(0); ry(0); };
+      c.addEventListener("pointermove", move); c.addEventListener("pointerleave", leave);
+      return () => { c.removeEventListener("pointermove", move); c.removeEventListener("pointerleave", leave); };
+    });
+  });
+  return <div className="tilt" ref={outer}><div className="tilt-in" ref={inner}>{children}</div></div>;
 }
 
 export default function Work() {
   const { openCase } = useUI();
+  const grid = useRef<HTMLDivElement>(null);
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // Cards are dealt in from depth.
+      gsap.from(".card3d", { rotationX: -60, y: 140, z: -300, autoAlpha: 0, duration: 1.3, ease: "expo.out", stagger: 0.12, transformOrigin: "50% 100%",
+        scrollTrigger: { trigger: grid.current, start: "top 85%", once: true } });
+    });
+  }, { scope: grid });
+
   return (
-    <section className="band" id="work" aria-label="Work">
+    <section className="band work" id="work" aria-label="Work">
       <div className="in">
         <div className="phead">
-          <h2 data-split>Selected work.</h2>
-          <p data-reveal="up">Four builds, each with a real interface, backend and data layer. The previews show them at work; open any one for the full case study and architecture.</p>
+          <div>
+            <span className="mono kick">// Selected work</span>
+            <h2 data-split>Four AI systems, shipped.</h2>
+          </div>
+          <p data-reveal="up">Computer vision, retrieval and agents, each taken past the notebook into something people can use. The previews show them working; open any one for the full case study and architecture.</p>
         </div>
-        {cases.map((c) => {
+        {cases.map((c, idx) => {
           const Preview = previews[c.id];
           return (
-            <article className="case" id={c.id} key={c.id}>
+            <article className="case" id={c.id} key={c.id} style={{ "--acc": c.accent } as React.CSSProperties}>
               <div className="rule" />
+              <span className="cnum" aria-hidden="true" data-speed="1.2">{String(idx + 1).padStart(2, "0")}</span>
               <div className="pv-wrap" role="button" tabIndex={0} aria-label={`Open the ${c.name} case study`}
                 onClick={() => openCase(c.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCase(c.id); } }}>
-                <div data-reveal="clip"><Preview /></div>
+                <i className="aura" aria-hidden="true" />
+                <Tilt flip={idx % 2 === 1}><Preview /></Tilt>
                 <span className="open">Open case study ↗</span>
               </div>
-              <div data-speed="0.4">
-                <div className="cmeta" data-reveal="up"><b>{c.period}</b><span>{c.kind}</span>{c.active && <span style={{ color: "var(--ok)" }}>● Active</span>}</div>
+              <div className="ctext">
+                <div className="cmeta" data-reveal="up"><b>{c.period}</b><span>{c.kind}</span>{c.active && <span className="live">● Active</span>}</div>
                 <h3 data-scramble>{c.name}</h3>
                 <p className="one" data-reveal="up">{c.one}</p>
+                <div className="stats" data-reveal="up">
+                  {c.stats.map(([v, l]) => <div key={l}><b data-count={/^\d+$/.test(v) ? v : undefined}>{v}</b><span>{l}</span></div>)}
+                </div>
                 <ul className="ticks">{c.key.map((k) => <li key={k} data-reveal="up">{k}</li>)}</ul>
                 <div className="chips" data-reveal="up">{c.stack.map((s) => <span key={s}>{s}</span>)}</div>
                 <div className="cbtns" data-reveal="up">
@@ -65,16 +151,8 @@ export default function Work() {
           );
         })}
         <div className="more-h"><h2 data-split>Also built.</h2><p className="mono" data-reveal="up">Smaller builds and experiments</p></div>
-        <div className="grid">
-          {more.map((m) => (
-            <TiltCard key={m.name}>
-              <div className="thumb"><svg viewBox="0 0 320 180" aria-hidden="true" dangerouslySetInnerHTML={{ __html: THUMBS[m.thumb] }} /></div>
-              <h3>{m.name}</h3>
-              <p>{m.desc}</p>
-              <div className="chips">{m.tags.map((t) => <span key={t}>{t}</span>)}</div>
-              <a className="src" href={repoUrl(m.repo)} target="_blank" rel="noopener noreferrer"><span>View source</span><span>↗</span></a>
-            </TiltCard>
-          ))}
+        <div className="grid3d" ref={grid}>
+          {more.map((m, i) => <Card3D key={m.name} m={m} i={i} />)}
         </div>
       </div>
     </section>

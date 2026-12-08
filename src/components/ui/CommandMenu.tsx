@@ -4,7 +4,7 @@ import { cases, profile } from "@/data/content";
 import { useUI } from "@/components/providers/UIProvider";
 import { useSmoothScroll } from "@/components/providers/SmoothScroll";
 
-const sections = [["Top", "#top"], ["Stack", "#stack"], ["Selected work", "#work"], ["Need to know", "#faq"], ["Contact", "#contact"]];
+const sections = [["Top", "#top"], ["The pipeline", "#stack"], ["Selected work", "#work"], ["Need to know", "#faq"], ["Contact", "#contact"]];
 
 export default function CommandMenu() {
   const { paletteOpen, setPaletteOpen, openCase, copyEmail, setResumeOpen } = useUI();

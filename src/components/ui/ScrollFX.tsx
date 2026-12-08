@@ -60,6 +60,20 @@ export default function ScrollFX() {
         gsap.fromTo(el, { yPercent: s * 10 }, { yPercent: -s * 10, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
       });
 
+      // Numbers count up when they arrive.
+      q("[data-count]").forEach((el) => {
+        const to = parseFloat(el.dataset.count || "0");
+        gsap.fromTo(el, { textContent: 0 }, { textContent: to, duration: 1.6, ease: "power2.out", snap: { textContent: 1 },
+          scrollTrigger: { trigger: el, start: "top 90%", once: true } });
+      });
+
+      // Section kickers type themselves out.
+      q(".kick").forEach((el) => {
+        const text = el.textContent ?? "";
+        ScrollTrigger.create({ trigger: el, start: "top 92%", once: true,
+          onEnter: () => gsap.to(el, { duration: 0.9, scrambleText: { text, chars: "01/<>_", speed: 0.6 } }) });
+      });
+
       // Page progress hairline under the nav.
       gsap.to(".navprog", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
     });

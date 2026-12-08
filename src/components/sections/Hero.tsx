@@ -76,8 +76,8 @@ export default function Hero() {
         ))}
       </div>
       <div className="hero-foot">
-        <span className="mono">{profile.university.split(",")[0]}, HP<br />B.E. CS · {profile.graduating} · CGPA {profile.cgpa}</span>
-        <span className="c"><i className="dot" />Open to internships</span>
+        <span className="mono">Based in {profile.location}<br />CV · LLMs · Agents</span>
+        <span className="c"><i className="dot" />Open to AI/ML internships</span>
         <span className="mono r">Scroll ↓</span>
       </div>
     </section>

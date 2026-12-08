@@ -2,19 +2,16 @@
 
 export const profile = {
   name: "Aryaman",
-  role: "Full-stack developer, ML + AI",
+  role: "AI / ML Engineer",
   intro:
-    "Computer science undergrad at Chitkara University. I build React, Node, Flask and FastAPI products, then wire computer vision and LLMs into them.",
+    "I build models that see, read and reason, then ship them as products people can actually use: deepfake detection, grounded RAG, local AI agents and real-time sign language.",
   email: "aryamandobhal11@gmail.com",
   linkedin: "https://www.linkedin.com/in/aryaman-dobhal-a8961a322",
   linkedinLabel: "in/aryaman-dobhal",
   github: "https://github.com/aryaman-dobhal1",
   githubLabel: "aryaman-dobhal1",
   resume: "/resume.pdf",
-  university: "Chitkara University, Himachal Pradesh",
-  degree: "B.E. Computer Science",
-  graduating: "2027",
-  cgpa: "8.11",
+  location: "India · IST (UTC+5:30)",
 };
 
 export type ShapeKey = "core" | "scan" | "north" | "luna" | "hand";
@@ -27,6 +24,8 @@ export type Case = {
   period: string;
   kind: string;
   repo: string;
+  accent: string;
+  stats: [string, string][];
   active?: boolean;
   one: string;
   problem: string;
@@ -46,8 +45,10 @@ export const cases: Case[] = [
     name: "DeepScan",
     shape: "scan",
     period: "Jan – May 2026",
-    kind: "Full-stack · computer vision",
+    kind: "Computer vision · deepfake detection",
     repo: "DeepScan",
+    accent: "#ff4d6d",
+    stats: [["2", "detector models"], ["3", "ways to scan"], ["Grad-CAM", "visual explanations"]],
     one: "Checks images, video and live webcam feeds for deepfake manipulation, and shows its working.",
     problem:
       "A bare “fake or real” score is hard to trust. DeepScan shows where the model looked, frame by frame, and hands you a report you can pass on.",
@@ -80,8 +81,10 @@ export const cases: Case[] = [
     name: "Northstar",
     shape: "north",
     period: "2026",
-    kind: "Full-stack · RAG",
+    kind: "LLM · retrieval-augmented generation",
     repo: "rag-agent-v1",
+    accent: "#ffb547",
+    stats: [["pgvector", "similarity search"], ["p.4", "page-level citations"], ["2", "document formats"]],
     one: "A knowledge assistant that answers only from your documents, and shows the page each answer came from.",
     problem:
       "Teams want to question their own documents without the model filling gaps from memory. Every answer has to trace back to a source, or be refused.",
@@ -114,8 +117,10 @@ export const cases: Case[] = [
     name: "Luna",
     shape: "luna",
     period: "May 2026 – present",
-    kind: "Desktop agent · local LLM",
+    kind: "AI agent · local LLM",
     repo: "Luna---AI-Desktop-Agent",
+    accent: "#ff4fd8",
+    stats: [["Local", "LLMs via Ollama"], ["Plugin", "skills, no core edits"], ["SQLite", "memory across sessions"]],
     active: true,
     one: "A local AI desktop assistant that runs system tasks from plain-English commands.",
     problem:
@@ -151,6 +156,8 @@ export const cases: Case[] = [
     period: "2026",
     kind: "Computer vision · real time",
     repo: "sign-learn",
+    accent: "#2ee6b0",
+    stats: [["21", "hand landmarks"], ["63", "features per frame"], ["200", "trees in the forest"]],
     one: "Reads American Sign Language letters from a live webcam, in real time.",
     problem:
       "Pixel-based sign classifiers need huge datasets and break when the background or lighting changes. sign-learn classifies the shape of the hand, not the picture of it.",
@@ -179,28 +186,54 @@ export const cases: Case[] = [
   },
 ];
 
-export type More = { name: string; thumb: "vault" | "match" | "graph"; repo: string; desc: string; tags: string[] };
+export type More = { name: string; kind: string; thumb: "vault" | "match" | "graph"; repo: string; desc: string; tags: string[] };
 
 export const more: More[] = [
-  { name: "Vote-Vault", thumb: "vault", repo: "Vote-Vault", desc: "Online voting with face-recognition sign-in, so each person gets exactly one vote.", tags: ["python", "face-recognition", "html"] },
-  { name: "resume-analyzer", thumb: "match", repo: "resume-analyzer", desc: "Pulls keywords from a resume and scores them against a job description to show what is missing.", tags: ["python", "nlp"] },
-  { name: "research-agent", thumb: "graph", repo: "enterprise-ai-research-agent", desc: "A research dashboard with web search, Wikipedia and document analysis, streamed answers and history.", tags: ["react", "vite", "tailwind", "framer-motion"] },
+  { name: "Vote-Vault", kind: "Computer vision · identity", thumb: "vault", repo: "Vote-Vault", desc: "Online voting secured by face recognition. Each voter is verified by their face, so every person gets exactly one vote.", tags: ["python", "face-recognition", "html"] },
+  { name: "resume-analyzer", kind: "NLP · matching", thumb: "match", repo: "resume-analyzer", desc: "NLP that pulls skills and keywords out of a resume, scores them against a job description and shows what is missing.", tags: ["python", "nlp"] },
+  { name: "research-agent", kind: "Agents · research", thumb: "graph", repo: "enterprise-ai-research-agent", desc: "An AI research agent that combines web search, Wikipedia and document analysis, and streams its answers with history.", tags: ["react", "vite", "tailwind", "framer-motion"] },
 ];
 
-export const layers: { name: string; skills: string; usedIn: PreviewKey[] }[] = [
-  { name: "Interface", skills: "React.js, JavaScript ES6+, HTML5, CSS3, responsive UI", usedIn: ["deepscan", "northstar", "luna"] },
-  { name: "Services", skills: "Node.js, Express.js, Flask, FastAPI, REST APIs, auth", usedIn: ["deepscan", "northstar"] },
-  { name: "Data", skills: "SQL, MySQL, MongoDB, PostgreSQL, SQLite, data modeling", usedIn: ["deepscan", "northstar", "luna", "signlearn"] },
-  { name: "Intelligence", skills: "Computer vision, LLM integration, RAG, Ollama, LLaVA", usedIn: ["deepscan", "northstar", "luna", "signlearn"] },
+export type Step = { n: string; name: string; title: string; body: string; skills: string[]; usedIn: PreviewKey[] };
+
+/** The four stages every project moves through, shown as the 3D pipeline. */
+export const pipeline: Step[] = [
+  {
+    n: "01", name: "Data", title: "Data that holds up",
+    body: "Every model starts as a data problem. I build the pipelines: landmark extraction from image sets, live webcam collection tools, chunked and versioned documents, all stored in SQL or as vectors.",
+    skills: ["Python", "NumPy", "pandas", "OpenCV", "SQL", "PostgreSQL", "SQLite"],
+    usedIn: ["signlearn", "northstar", "deepscan"],
+  },
+  {
+    n: "02", name: "Vision", title: "Models that see",
+    body: "Deepfake detection with EfficientNet-B7 and Xception, hand-pose classification on MediaPipe landmarks, and Grad-CAM heatmaps so you can see exactly where a model looked.",
+    skills: ["PyTorch", "EfficientNet", "Xception", "Grad-CAM", "MediaPipe", "scikit-learn"],
+    usedIn: ["deepscan", "signlearn"],
+  },
+  {
+    n: "03", name: "Language", title: "Models that read and reason",
+    body: "Retrieval-augmented generation over private documents with pgvector, grounding prompts that refuse rather than guess, and local agents on Ollama with memory and tool-using skills.",
+    skills: ["RAG", "pgvector", "Embeddings", "Groq", "Ollama", "Mistral", "LLaVA"],
+    usedIn: ["northstar", "luna"],
+  },
+  {
+    n: "04", name: "Product", title: "Shipped, not stuck in a notebook",
+    body: "Models go behind FastAPI and Flask services with async inference, auth and history, and get interfaces people can use: dashboards, live overlays, a desktop app.",
+    skills: ["FastAPI", "Flask", "REST APIs", "React", "Docker", "SQLAlchemy"],
+    usedIn: ["deepscan", "northstar", "luna", "signlearn"],
+  },
 ];
 
 export const extraSkills = [
   { label: "Languages", value: "Python, Java, JavaScript, C++" },
-  { label: "Tools", value: "Git, GitHub, Agile, JIRA, Linux, Docker, GitHub Copilot, Claude AI" },
-  { label: "DSA", value: "Arrays, strings, stacks, queues, linked lists, recursion, sorting, searching, dynamic programming" },
+  { label: "Tools", value: "Git, GitHub, Linux, Docker, JIRA, GitHub Copilot, Claude AI" },
 ];
 
-export const marquee = ["React", "FastAPI", "PyTorch", "Node.js", "PostgreSQL", "pgvector", "Ollama", "OpenCV", "MediaPipe", "Flask", "MongoDB", "Docker", "Three.js", "RAG"];
+/** Outer ring: tools. Inner ring: methods. */
+export const toolkit = {
+  tools: ["PyTorch", "OpenCV", "MediaPipe", "scikit-learn", "NumPy", "pandas", "Ollama", "Groq", "pgvector", "PostgreSQL", "FastAPI", "Flask", "Docker", "React"],
+  methods: ["Computer vision", "RAG", "LLM agents", "Embeddings", "Grad-CAM", "Vector search", "Local LLMs", "Classification"],
+};
 
 export const certifications = [
   { name: "Network Fundamentals", desc: "Protocols, IP addressing and data communication." },

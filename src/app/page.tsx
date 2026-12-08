@@ -1,6 +1,7 @@
 import Nav from "@/components/sections/Nav";
 import Hero from "@/components/sections/Hero";
-import Marquee from "@/components/sections/Marquee";
+import Toolkit from "@/components/sections/Toolkit";
+import FieldMount from "@/components/three/FieldMount";
 import Stack from "@/components/sections/Stack";
 import Work from "@/components/sections/Work";
 import Faq from "@/components/sections/Faq";
@@ -11,11 +12,12 @@ import Rail from "@/components/ui/Rail";
 export default function Page() {
   return (
     <>
+      <FieldMount />
       <Nav />
       <Rail />
       <main id="top">
         <Hero />
-        <Marquee />
+        <Toolkit />
         <Stack />
         <Work />
         <Faq />

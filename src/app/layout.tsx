@@ -10,12 +10,12 @@ const mono = JetBrains_Mono({ weight: ["400", "500"], subsets: ["latin"], variab
 const sans = Inter({ weight: ["400", "500", "600"], subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Aryaman · Full-stack developer, ML + AI",
+  title: "Aryaman · AI / ML Engineer",
   description:
-    "Aryaman is a computer science undergrad at Chitkara University building full-stack products with computer vision and LLMs: DeepScan, Northstar, Luna and sign-learn.",
+    "Aryaman is an AI/ML engineer building computer vision, RAG and agent systems and shipping them as real products: DeepScan, Northstar, Luna and sign-learn.",
   openGraph: {
-    title: "Aryaman · Full-stack developer, ML + AI",
-    description: "Full-stack products with computer vision and LLMs built in.",
+    title: "Aryaman · AI / ML Engineer",
+    description: "Computer vision, RAG and AI agents, shipped as real products.",
     type: "website",
   },
   twitter: { card: "summary_large_image" },
