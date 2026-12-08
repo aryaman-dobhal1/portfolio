@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 import { prefersReducedMotion } from "@/lib/gsap";
+import { AdaptiveDpr, useSceneLoop } from "./perf";
 
 type Props = {
   /** 0..1 through the pinned section */
@@ -161,7 +162,7 @@ function Scene(props: Props) {
       s.top.color.setScalar(dim); s.side.color.setRGB(0.14 * dim, 0.25 * dim, dim);
     });
     if (shadow.current) shadow.current.position.y = -1.5 * gap - 0.4;
-    if (stream.current) { res.sm.uniforms.uT.value = st.t; res.sm.uniforms.uSpan.value = gap * 3 + 1.2; }
+    if (stream.current) { res.sm.uniforms.uSize.value = 22 * gl.getPixelRatio(); res.sm.uniforms.uT.value = st.t; res.sm.uniforms.uSpan.value = gap * 3 + 1.2; }
     // The camera orbits a quarter turn across the section and dips toward the active layer.
     g.rotation.y = -0.55 + k * 0.9 + (reduced ? 0 : Math.sin(st.t * 0.35) * 0.05);
     const ty = activeSlab >= 0 ? (1.5 - activeSlab) * gap * 0.35 : 0;
@@ -210,8 +211,9 @@ export default function PipelineScene(props: Props) {
   }, []);
   return (
     <div ref={wrap} style={{ position: "absolute", inset: 0 }} aria-hidden="true">
-      <Canvas frameloop={visible ? "always" : "never"} dpr={[1, 1.75]} camera={{ position: [7, 5.6, 8.5], fov: 33 }}
+      <Canvas frameloop={useSceneLoop(visible)} dpr={[1, 1.5]} camera={{ position: [7, 5.6, 8.5], fov: 33 }}
         gl={{ antialias: true, alpha: true, toneMappingExposure: 1.15 }}>
+        <AdaptiveDpr />
         <Scene {...props} />
       </Canvas>
     </div>

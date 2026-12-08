@@ -29,6 +29,7 @@ export default function Toolkit() {
     const base = spans.map((s) => s.map((x) => parseFloat(x.style.getPropertyValue("--a"))));
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const s = { rot: 0, vel: 0, scroll: 0, tx: 0, ty: 0, mx: 0, my: 0 };
+    const last = spans.map((x) => x.map(() => -1));
 
     const draw = () => {
       rings.forEach((r, k) => {
@@ -36,8 +37,10 @@ export default function Toolkit() {
         r.style.setProperty("--r", `${rot}deg`);
         spans[k].forEach((sp, i) => {
           const c = Math.cos(((base[k][i] + rot) * Math.PI) / 180);
-          sp.style.opacity = String(0.12 + Math.max(0, c) * 0.88);
-          sp.classList.toggle("front", c > 0.93);
+          // Only touch the DOM when something visibly changes.
+          const o = Math.round((0.12 + Math.max(0, c) * 0.88) * 20) / 20, f = c > 0.93;
+          if (last[k][i] !== o) { last[k][i] = o; sp.style.opacity = String(o); }
+          if (sp.classList.contains("front") !== f) sp.classList.toggle("front", f);
         });
       });
       rig.style.transform = `rotateX(${-20 + s.my * 10}deg) rotateZ(${-6 + s.mx * 6}deg)`;

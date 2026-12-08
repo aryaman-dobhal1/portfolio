@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 import { prefersReducedMotion } from "@/lib/gsap";
+import { AdaptiveDpr, useSceneLoop } from "./perf";
 
 /* A dotted globe: home marker in India, signal arcs going out to the world's tech hubs. */
 
@@ -69,6 +70,7 @@ function World({ tagRef }: { tagRef: RefObject<HTMLDivElement | null> }) {
   useFrame((_, delta) => {
     const g = spin.current; if (!g) return;
     if (!reduced) st.t += Math.min(delta, 0.05);
+    res.dm.uniforms.uS.value = 34 * gl.getPixelRatio();
     st.mx += (st.tx - st.mx) * 0.05; st.my += (st.ty - st.my) * 0.05;
     g.rotation.y = base + Math.sin(st.t * 0.18) * 0.7 + st.mx * 0.8;
     g.rotation.x = (HOME[0] * Math.PI) / 180 * 0.6 + st.my * 0.4;
@@ -126,7 +128,8 @@ export default function Globe() {
   }, []);
   return (
     <div ref={wrap} className="globe" role="img" aria-label="A globe with signals travelling from India to cities around the world">
-      <Canvas frameloop={visible ? "always" : "never"} dpr={[1, 1.75]} camera={{ position: [0, 0, 7.4], fov: 40 }} gl={{ antialias: true, alpha: true }}>
+      <Canvas frameloop={useSceneLoop(visible)} dpr={[1, 1.5]} camera={{ position: [0, 0, 7.4], fov: 40 }} gl={{ antialias: true, alpha: true }}>
+        <AdaptiveDpr />
         <World tagRef={tag} />
       </Canvas>
       <div className="gtag mono" ref={tag}><i className="dot" />India · IST</div>

@@ -5,6 +5,7 @@ import * as THREE from "three";
 import type { ShapeKey } from "@/data/content";
 import { anchorIndex, buildShapes } from "@/lib/shapes";
 import { prefersReducedMotion } from "@/lib/gsap";
+import { AdaptiveDpr, useSceneLoop } from "./perf";
 
 type Props = {
   shape: ShapeKey;
@@ -34,22 +35,22 @@ function Particles(props: Props & { pulse: RefObject<number> }) {
   live.current = props;
   const { camera, size, gl } = useThree();
   const reduced = useMemo(() => prefersReducedMotion(), []);
-  const N = useMemo(() => (window.innerWidth < 700 ? 4200 : 9000), []);
+  const N = useMemo(() => (window.innerWidth < 700 ? 3200 : 6500), []);
   const shapes = useMemo(() => buildShapes(N), [N]);
   const anchors = useMemo(() => Object.fromEntries(Object.entries(shapes).map(([k, a]) => [k, anchorIndex(a)])) as Record<ShapeKey, number>, [shapes]);
 
-  const { geo, cur, spd, ph } = useMemo(() => {
-    const cur = new Float32Array(N * 3), tone = new Float32Array(N), spd = new Float32Array(N), ph = new Float32Array(N);
+  const { geo, cur, spd, ph, cph } = useMemo(() => {
+    const cur = new Float32Array(N * 3), tone = new Float32Array(N), spd = new Float32Array(N), ph = new Float32Array(N), cph = new Float32Array(N);
     for (let i = 0; i < N; i++) {
       const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u), r = 3 + Math.random() * 5;
       cur[i * 3] = s * Math.cos(a) * r; cur[i * 3 + 1] = u * r; cur[i * 3 + 2] = s * Math.sin(a) * r;
-      tone[i] = Math.random() ** 3; spd[i] = 0.035 + Math.random() * 0.05; ph[i] = Math.random() * 6.28;
+      tone[i] = Math.random() ** 3; spd[i] = 0.035 + Math.random() * 0.05; const a2 = Math.random() * 6.28; ph[i] = Math.sin(a2); cph[i] = Math.cos(a2);
     }
     if (reduced) cur.set(shapes.core);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(cur, 3));
     geo.setAttribute("aT", new THREE.BufferAttribute(tone, 1));
-    return { geo, cur, spd, ph };
+    return { geo, cur, spd, ph, cph };
   }, [N, reduced, shapes]);
 
   const mat = useMemo(() => new THREE.ShaderMaterial({
@@ -111,6 +112,7 @@ function Particles(props: Props & { pulse: RefObject<number> }) {
     const t = tmp.t;
     rot.y += ((reduced ? 0 : Math.sin(t * 0.25) * 0.5) + ptrS.mx * 0.9 + sc * 1.6 - rot.y) * 0.05;
     rot.x += (ptrS.my * 0.45 - rot.x) * 0.05;
+    mat.uniforms.uS.value = 30 * gl.getPixelRatio();
     p.rotation.set(rot.x, rot.y, 0);
     p.position.y = sc * 1.4;
     p.updateMatrixWorld();
@@ -124,12 +126,14 @@ function Particles(props: Props & { pulse: RefObject<number> }) {
         }
       }
       const T = target.current, RR = 0.75, wob = 0.02 + sc * 0.25, burst = pu.current + sc * 0.04;
+      // Per-particle wobble from one shared sin/cos plus a stored phase: no trig inside the loop.
+      const gs = Math.sin(t * 1.3) * wob, gc = Math.cos(t * 1.3) * wob;
       for (let i = 0, j = 0; i < N; i++, j += 3) {
-        const k = spd[i], tw = t * 1.3 + ph[i];
+        const k = spd[i], ws = gs * cph[i] + gc * ph[i], wc = gc * cph[i] - gs * ph[i];
         let x = cur[j], y = cur[j + 1], z = cur[j + 2];
-        x += (T[j] + Math.sin(tw) * wob - x) * k;
-        y += (T[j + 1] + Math.cos(tw * 1.1) * wob - y) * k;
-        z += (T[j + 2] + Math.sin(tw * 0.7) * wob - z) * k;
+        x += (T[j] + ws - x) * k;
+        y += (T[j + 1] + wc - y) * k;
+        z += (T[j + 2] - ws * 0.7 - z) * k;
         if (burst > 0.01) { const l = Math.sqrt(x * x + y * y + z * z) + 0.001, pk = burst * k; x += (x / l) * pk; y += (y / l) * pk; z += (z / l) * pk; }
         if (rep) {
           const wx = x - m.x, wy = y - m.y, wz = z - m.z, pr = wx * v.x + wy * v.y + wz * v.z;
@@ -168,8 +172,9 @@ export default function Swarm(props: Props) {
   return (
     <div ref={wrap} style={{ position: "absolute", inset: 0 }} onClick={() => { pulse.current = 1.2; }}
       role="img" aria-label="A particle swarm that reforms into a shape for each featured project">
-      <Canvas frameloop={visible ? "always" : "never"} dpr={[1, 1.75]} camera={{ position: [0, 0, 9], fov: 35 }}
+      <Canvas frameloop={useSceneLoop(visible)} dpr={[1, 1.5]} camera={{ position: [0, 0, 9], fov: 35 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}>
+        <AdaptiveDpr />
         <Particles {...props} pulse={pulse} />
       </Canvas>
     </div>

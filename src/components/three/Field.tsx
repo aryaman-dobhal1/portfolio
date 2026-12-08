@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { prefersReducedMotion } from "@/lib/gsap";
+import { useSceneLoop } from "./perf";
 
 /* A tunnel of points behind the whole page. Scrolling flies the camera forward through it,
    scroll speed brightens and stretches it, so the page reads as one continuous 3D space. */
@@ -27,7 +28,7 @@ void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard;
 function Points() {
   const { gl } = useThree();
   const reduced = useMemo(() => prefersReducedMotion(), []);
-  const N = useMemo(() => (window.innerWidth < 700 ? 900 : 2200), []);
+  const N = useMemo(() => (window.innerWidth < 700 ? 700 : 1600), []);
   const geo = useMemo(() => {
     const pos = new Float32Array(N * 3), t = new Float32Array(N);
     for (let i = 0; i < N; i++) {
@@ -72,7 +73,7 @@ function Points() {
 export default function Field() {
   return (
     <div className="field" aria-hidden="true">
-      <Canvas dpr={1} camera={{ position: [0, 0, 0], fov: 70, near: 0.1, far: 120 }} gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}>
+      <Canvas frameloop={useSceneLoop(true)} dpr={1} camera={{ position: [0, 0, 0], fov: 70, near: 0.1, far: 120 }} gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}>
         <Points />
       </Canvas>
     </div>
