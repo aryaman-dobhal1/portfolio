@@ -85,6 +85,7 @@ export const cases: Case[] = [
     period: "2026",
     kind: "LLM · retrieval-augmented generation",
     repo: "northstar",
+    demo: "https://northstar-brown-delta.vercel.app",
     accent: "#ffb547",
     stats: [["pgvector", "similarity search"], ["p.4", "page-level citations"], ["2", "document formats"]],
     one: "A knowledge assistant that answers only from your documents, and shows the page each answer came from.",
