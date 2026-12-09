@@ -84,7 +84,7 @@ export const cases: Case[] = [
     shape: "north",
     period: "2026",
     kind: "LLM · retrieval-augmented generation",
-    repo: "rag-agent-v1",
+    repo: "northstar",
     accent: "#ffb547",
     stats: [["pgvector", "similarity search"], ["p.4", "page-level citations"], ["2", "document formats"]],
     one: "A knowledge assistant that answers only from your documents, and shows the page each answer came from.",
@@ -96,7 +96,7 @@ export const cases: Case[] = [
       "Resumable, checkpointed background ingestion",
     ],
     built: [
-      "Connect knowledge sources, upload PDF and DOCX files with versioning, and ask questions answered only from those documents, stored user memory and a small set of reference facts.",
+      "Connect knowledge sources, upload PDF and DOCX files with versioning, and ask questions answered only from those documents and stored user memory.",
       "Background ingestion is checkpointed per unit, so an interrupted job resumes where it stopped. Concurrent operations on the same document are rejected to keep state consistent.",
       "Vector similarity search over document chunks in PostgreSQL with pgvector. Files live in private Supabase storage, with only references in the database.",
       "A light and dark interface with conversation history, and source metadata attached to every answer.",
