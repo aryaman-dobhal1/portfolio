@@ -8,7 +8,7 @@ const MODEL = "Xenova/all-MiniLM-L6-v2";
 
 // kind: project | method | tool | lang. case: opens that case study.
 const NODES = [
-  ["deepscan", "DeepScan", "project", "Deepfake detection for images, video and live webcam with EfficientNet and Xception, Grad-CAM heatmaps and forensic PDF reports, served by FastAPI.", "deepscan"],
+  ["deepscan", "DeepScan", "project", "Detects AI-generated faces in photos, video and live webcam with a Vision Transformer running in the browser, with occlusion maps showing which parts of the image decided the answer.", "deepscan"],
   ["northstar", "Northstar", "project", "Knowledge assistant that answers only from your PDF and DOCX documents using retrieval-augmented generation with pgvector and cites the page.", "northstar"],
   ["luna", "Luna", "project", "Local AI desktop agent that runs system tasks from plain-English commands with Ollama LLMs, plugin skills and persistent memory.", "luna"],
   ["signlearn", "sign-learn", "project", "Real-time American Sign Language letter recognition from a webcam using MediaPipe hand landmarks and a random forest classifier.", "signlearn"],
@@ -23,8 +23,8 @@ const NODES = [
   ["landmarks", "Hand landmarks", "method", "Tracking 21 hand keypoints per frame to read hand pose."],
   ["classify", "Classification", "method", "Supervised classification: predicting a label with a confidence score."],
   ["rf", "Random forest", "method", "Random forest ensemble of decision trees for tabular classification."],
-  ["efficientnet", "EfficientNet", "method", "EfficientNet convolutional neural network for image classification."],
-  ["xception", "Xception", "method", "Xception convolutional network with depthwise separable convolutions."],
+  ["vit", "Vision Transformer", "method", "Vision Transformer neural network that classifies images from patches with attention."],
+  ["occlusion", "Occlusion maps", "method", "Occlusion sensitivity: hiding parts of an image to measure which regions a model relied on."],
   ["rag", "RAG", "method", "Retrieval-augmented generation: grounding LLM answers in retrieved documents."],
   ["embeddings", "Embeddings", "method", "Text embeddings: turning sentences into vectors that capture meaning."],
   ["vsearch", "Vector search", "method", "Vector similarity search for nearest neighbours by cosine distance."],
@@ -43,6 +43,7 @@ const NODES = [
   ["sklearn", "scikit-learn", "tool", "scikit-learn for classical machine learning models and evaluation."],
   ["numpy", "NumPy", "tool", "NumPy arrays for numerical computing."],
   ["pandas", "pandas", "tool", "pandas dataframes for cleaning and analysing tabular data."],
+  ["onnx", "ONNX Runtime", "tool", "ONNX Runtime and WebGPU for running neural networks in the web browser."],
   ["ollama", "Ollama", "tool", "Ollama for serving local LLMs like Mistral and LLaVA."],
   ["llava", "LLaVA", "tool", "LLaVA vision-language model that can describe the screen."],
   ["mistral", "Mistral", "tool", "Mistral open-weight large language model."],

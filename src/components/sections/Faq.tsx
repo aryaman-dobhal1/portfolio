@@ -23,7 +23,7 @@ function useSpotlight() {
 }
 
 const focus = [
-  { k: "Computer vision", v: "Detection, landmarks, Grad-CAM" },
+  { k: "Computer vision", v: "Detection, landmarks, explainability" },
   { k: "LLMs & RAG", v: "Grounded answers, vector search" },
   { k: "AI agents", v: "Local models, tools, memory" },
 ];
@@ -51,7 +51,7 @@ export default function Faq() {
         <div className="bt bt-how" data-reveal="up">
           <span className="bt-k">How I work</span>
           <p>Problem first, model second. I start from what the system has to do in the real world, then pick the smallest model that does it reliably.</p>
-          <p>I make the reasoning visible: Grad-CAM heatmaps, cited sources, confidence scores. A prediction you can&apos;t check is hard to trust.</p>
+          <p>I make the reasoning visible: evidence maps, cited sources, confidence scores. A prediction you can&apos;t check is hard to trust.</p>
           <p>Then I ship it: behind an API, with async inference and an interface people can actually use.</p>
         </div>
 

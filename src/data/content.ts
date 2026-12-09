@@ -24,6 +24,7 @@ export type Case = {
   period: string;
   kind: string;
   repo: string;
+  demo?: string;
   accent: string;
   stats: [string, string][];
   active?: boolean;
@@ -45,36 +46,37 @@ export const cases: Case[] = [
     name: "DeepScan",
     shape: "scan",
     period: "Jan – May 2026",
-    kind: "Computer vision · deepfake detection",
+    kind: "Computer vision · AI-image detection",
     repo: "DeepScan",
+    demo: "https://deep-scan-ten.vercel.app",
     accent: "#ff4d6d",
-    stats: [["2", "detector models"], ["3", "ways to scan"], ["Grad-CAM", "visual explanations"]],
-    one: "Checks images, video and live webcam feeds for deepfake manipulation, and shows its working.",
+    stats: [["16 MB", "4-bit model, runs in the browser"], ["16", "occlusion passes per photo"], ["6", "stress-test versions"]],
+    one: "Checks photos, video and live webcam for AI-generated faces, entirely in the browser, and shows which parts of the picture decided the answer.",
     problem:
-      "A bare “fake or real” score is hard to trust. DeepScan shows where the model looked, frame by frame, and hands you a report you can pass on.",
+      "A bare “fake or real” score is hard to trust, and uploading a private photo to a server to get one is worse. DeepScan runs the detector on your own device and shows its working.",
     key: [
-      "Upload, paste a URL or scan a live webcam",
-      "Grad-CAM heatmaps, verdict ring and frame timeline",
-      "Accounts, scan history and forensic PDF export",
+      "Vision Transformer running on WebGPU or WebAssembly, no server",
+      "Occlusion maps, a 5×5 evidence grid and a frequency fingerprint",
+      "Face finder, stress test, video film strip and live webcam",
     ],
     built: [
-      "Upload a file, paste a URL or scan a live webcam. Results come back as a verdict ring, confidence metrics, a frame-by-frame video timeline and Grad-CAM heatmaps of where the model looked.",
-      "A FastAPI backend with async SQLAlchemy over SQLite: user accounts, scan history with aggregate stats, and forensic PDF report export.",
-      "React interfaces for upload, prediction display and confidence visualisation, built from reusable components: UploadZone, VerdictRing, HeatmapCard, VideoTimeline, ForensicTable.",
-      "Inference runs asynchronously, so the interface stays responsive while a scan is in progress.",
+      "A CommunityForensics ViT-S detector (CVPR 2025, trained on 4,803 generators) runs in a Web Worker through Transformers.js and ONNX Runtime, quantised to 4-bit (about 16 MB), on WebGPU with a multi-threaded WebAssembly fallback.",
+      "Explanations come from occlusion sensitivity: 16 blurred passes over a 5×5 grid measure how far the score moves when each area is hidden. A three.js shader develops the print as a darkroom photo and draws the evidence as contour lines.",
+      "Beyond one photo: a MediaPipe face finder scores every face in a wide shot, a stress test re-scores the image after social-media compression and resizing, videos are read as a 12-frame film strip, and a live webcam mode scores about twice a second.",
+      "A case log, side-by-side comparison, shareable report cards, batch triage, a quiz and an installable offline app, all kept in the browser. Nothing is uploaded.",
     ],
     detail:
-      "The detector service switches between a deterministic mock and the real EfficientNet-B7 and Xception weights, so the whole frontend could be built and tested before the models were ready.",
+      "Grad-CAM needs gradients, which an ONNX model in the browser doesn’t expose. Occlusion is model-agnostic and honest: it measures what actually happens to the score when a region is hidden, so the scanning animation is the real computation, not decoration.",
     arch: [
-      [["React + Vite", "Detect · Live cam · History · Reports"]],
-      [["FastAPI", "scan · history · export · auth"]],
+      [["React + Vite", "Examine · Live cam · Case log · Quiz"]],
+      [["Web Worker", "Transformers.js · ONNX Runtime · WebGPU → WASM"]],
       [
-        ["Detector", "EfficientNet-B7 · Xception · Grad-CAM"],
-        ["SQLite", "async SQLAlchemy"],
-        ["PDF engine", "forensic reports"],
+        ["Detector", "ViT-S/16 @ 384 · occlusion maps · FFT"],
+        ["three.js", "print shader · evidence terrain"],
+        ["MediaPipe", "face finder, on request"],
       ],
     ],
-    stack: ["React", "Vite", "FastAPI", "Python", "PyTorch", "SQLAlchemy", "SQLite", "Docker"],
+    stack: ["React", "Vite", "Transformers.js", "ONNX Runtime", "WebGPU", "three.js", "GSAP", "MediaPipe"],
   },
   {
     id: "northstar",
@@ -206,8 +208,8 @@ export const pipeline: Step[] = [
   },
   {
     n: "02", name: "Vision", title: "Models that see",
-    body: "Deepfake detection with EfficientNet-B7 and Xception, hand-pose classification on MediaPipe landmarks, and Grad-CAM heatmaps so you can see exactly where a model looked.",
-    skills: ["PyTorch", "EfficientNet", "Xception", "Grad-CAM", "MediaPipe", "scikit-learn"],
+    body: "AI-image detection with a Vision Transformer running in the browser, occlusion maps that show exactly which parts of a picture decided the answer, and hand-pose classification on MediaPipe landmarks.",
+    skills: ["PyTorch", "Vision Transformers", "ONNX", "Occlusion maps", "MediaPipe", "scikit-learn"],
     usedIn: ["deepscan", "signlearn"],
   },
   {
@@ -232,7 +234,7 @@ export const extraSkills = [
 /** Outer ring: tools. Inner ring: methods. */
 export const toolkit = {
   tools: ["PyTorch", "OpenCV", "MediaPipe", "scikit-learn", "NumPy", "pandas", "Ollama", "Groq", "pgvector", "PostgreSQL", "FastAPI", "Flask", "Docker", "React"],
-  methods: ["Computer vision", "RAG", "LLM agents", "Embeddings", "Grad-CAM", "Vector search", "Local LLMs", "Classification"],
+  methods: ["Computer vision", "RAG", "LLM agents", "Embeddings", "Explainability", "Vector search", "Local LLMs", "Classification"],
 };
 
 export const certifications = [

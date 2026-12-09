@@ -54,7 +54,7 @@ export default function CaseDialog() {
                     <div className="csx-stats" data-in>
                       {c.stats.map(([v, l]) => <div key={l}><b data-n={/^\d+$/.test(v) ? "" : undefined}>{v}</b><span>{l}</span></div>)}
                     </div>
-                    <div className="cbtns" data-in><a className="btn solid" href={repoUrl(c.repo)} target="_blank" rel="noopener noreferrer">View source ↗</a></div>
+                    <div className="cbtns" data-in>{c.demo && <a className="btn solid" href={c.demo} target="_blank" rel="noopener noreferrer">Live demo ↗</a>}<a className={c.demo ? "btn" : "btn solid"} href={repoUrl(c.repo)} target="_blank" rel="noopener noreferrer">View source ↗</a></div>
                   </div>
                   <div className="csx-pv"><Preview key={c.id} /></div>
                 </header>
